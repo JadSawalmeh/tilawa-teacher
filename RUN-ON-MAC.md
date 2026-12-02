@@ -21,7 +21,7 @@ node -v
 In Terminal, run these one at a time. The `npm ci` steps take a few minutes.
 
 ```bash
-git clone https://github.com/roguewastakn/tilawa-teacher.git
+git clone https://github.com/JadSawalmeh/tilawa-teacher.git
 cd tilawa-teacher/packages/tilawa-core
 npm ci
 npm run build
