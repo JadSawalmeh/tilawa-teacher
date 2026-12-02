@@ -218,7 +218,7 @@ float shadow(vec3 n) {
   mat2 R = mat2(cos(rot), sin(rot), -sin(rot), cos(rot));
   float sum = 0.0, count = 0.0;
   // The blocker search uses the disk unturned, so the estimate (and the penumbra) varies smoothly across the page.
-  for (int i = 0; i < 16; i += 2) {
+  for (int i = 0; i < 16; i += 4) {
     float d = dot(texture(uDepth, p.xy + DISK[i] * uTexel * 15.0).rg, vec2(1.0, 1.0 / 255.0));
     if (d < p.z - bias) { sum += d; count += 1.0; }
   }
@@ -227,8 +227,9 @@ float shadow(vec3 n) {
   float radius = clamp(dz * 0.34 / uWorldTexel, 2.0, 24.0) * uTexel;
   float s = 0.0;
   // Hardware-filtered taps on a disk turned per pixel keep a wide penumbra smooth.
-  for (int i = 0; i < 16; i++) s += texture(uShadow, vec3(p.xy + R * DISK[i] * radius, p.z - bias));
-  return smoothstep(0.0, 1.0, s / 16.0);
+  // Eight taps: the per-pixel turn hides the sparser disk, at half the cost while a leaf is in flight.
+  for (int i = 0; i < 16; i += 2) s += texture(uShadow, vec3(p.xy + R * DISK[i] * radius, p.z - bias));
+  return smoothstep(0.0, 1.0, s / 8.0);
 }
 
 float light(vec3 n, float sh) {
@@ -313,7 +314,8 @@ export class BookGL {
 
   constructor(canvas: HTMLCanvasElement) {
     this.canvas = canvas;
-    const gl = canvas.getContext("webgl2", { antialias: true, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
+    // Multisampling costs the most where it shows the least: on dense screens the pixels are small enough without it.
+    const gl = canvas.getContext("webgl2", { antialias: (globalThis.devicePixelRatio || 1) < 1.5, alpha: true, premultipliedAlpha: true, powerPreference: "high-performance" });
     if (!gl) throw new Error("WebGL2 is not available");
     this.gl = gl;
     this.prog = this.program(VS, FS);
@@ -388,15 +390,34 @@ export class BookGL {
     return tex;
   }
 
-  /** Uploads one region of a page (its pixels, at x, y) into the page's texture. */
+  /** Mipmapped page textures patched since their mipmaps were last built, and when they were last patched. */
+  private readonly staleMips = new Map<WebGLTexture, number>();
+
+  /**
+   * Uploads one region of a page (its pixels, at x, y) into the page's texture. Its mipmaps are rebuilt later
+   * (flushMips), once the patches stop: rebuilding the whole chain for every frame of a gliding cursor or every
+   * word under the pointer was the heaviest thing the page did on the GPU.
+   */
   patch(tex: WebGLTexture, pixels: ImageData, x: number, y: number) {
     const gl = this.gl;
     gl.bindTexture(gl.TEXTURE_2D, tex);
     gl.texSubImage2D(gl.TEXTURE_2D, 0, x, y, pixels.width, pixels.height, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
-    if (gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER) !== gl.LINEAR) gl.generateMipmap(gl.TEXTURE_2D);
+    if (gl.getTexParameter(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER) !== gl.LINEAR) this.staleMips.set(tex, performance.now());
   }
 
-  drop(tex: WebGLTexture) { this.gl.deleteTexture(tex); }
+  /** Rebuilds the mipmaps of pages left alone for a moment. Returns whether some are still waiting. */
+  flushMips(now: number): boolean {
+    const gl = this.gl;
+    for (const [tex, at] of this.staleMips) {
+      if (now - at < 120) continue;
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      this.staleMips.delete(tex);
+    }
+    return this.staleMips.size > 0;
+  }
+
+  drop(tex: WebGLTexture) { this.staleMips.delete(tex); this.gl.deleteTexture(tex); }
 
   resize(w: number, h: number, dpr: number) {
     this.W = w; this.H = h; this.dpr = dpr;

@@ -29,25 +29,24 @@
     <meta name="twitter:image" content="https://tilawa.dev/meta-image.png" />
   </head>
   <!-- The Arabic page. Same structure and ids as ../index.html: change both together. -->
-  <body data-view="idle">
-    <a class="release" href="/blog/tilawa-v2">
-      <span>صدر تلاوة V2: الأدق في مجاله، ويعمل على جهازك.</span>
-      <span class="release-more">اقرأ الإعلان</span>
-    </a>
+  <body data-view="idle" data-mode="recite" class="app has-tabbar">
+    <header class="appbar">
+      <a class="wordmark" href="/ar/" aria-label="Tilawa"><span>tilawa</span><span lang="ar">تلاوة</span></a>
+      <nav class="tools" aria-label="الأدوات">
+        <a id="tool-recite" href="/ar/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3" /></svg><span>اقرأ</span></a>
+        <a id="tool-memorise" href="/ar/?memorise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg><span>احفظ</span></a>
+        <a href="/tajweed/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h14v16H6.5A2.5 2.5 0 004 21.5" /><path d="M8 7h8M8 11h5" /></svg><span>التجويد</span></a>
+        <a href="/maqam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h3l3-7 4 14 4-10 2 3h4" /></svg><span>المقامات</span></a>
+        <a href="/imam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M17 7c1.5 1 1.5 4 0 5M19.5 5c3 2.5 3 6.5 0 9" /></svg><span>الإمام</span></a>
+      </nav>
+      <div class="side"><a class="wide" href="/blog">المدونة</a><a class="wide" href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">GitHub</a><a href="/" lang="en" hreflang="en">English</a></div>
+    </header>
     <div id="app">
       <main>
         <div class="hero">
-          <header class="top">
-            <a class="wordmark" href="/" aria-label="Tilawa"><span>tilawa</span><span lang="ar">تلاوة</span></a>
-            <nav aria-label="التنقل الرئيسي">
-              <a class="wide-only" href="#developers">للمطورين</a>
-              <a href="/blog">المدونة</a>
-              <a href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">GitHub</a>
-              <a href="/" lang="en" hreflang="en">English</a>
-            </nav>
-          </header>
 
           <h1 id="intro-title">اقرأ من أي موضع في القرآن. تلاوة يعرف أين أنت.</h1>
+          <p id="intro-sub" class="intro-sub">اقرأ من أي موضع، وسيعرف تلاوة موضعك ويتابعك كلمة كلمة.</p>
 
           <section id="stage" class="stage" aria-labelledby="demo-title">
             <h2 id="demo-title" class="sr">جرّب تلاوة</h2>
@@ -88,6 +87,16 @@
                 <span>ابدأ التلاوة</span>
               </button>
               <p class="demo-note">مجاني ومفتوح المصدر. تنزيل لمرة واحدة حتى 70 ميغابايت. صوتك يبقى على جهازك.</p>
+              <form id="passage-form" class="passage-form memorise-only">
+              <p>اختر ما ستقرؤه. يلتزم تلاوة بالمقطع وينبّهك لأي كلمة ناقصة أو زائدة أو مختلفة.</p>
+              <label>السورة <select id="passage-surah" required><option value="">جارٍ التحميل…</option></select></label>
+              <div class="passage-range">
+                <label>من الآية <input id="passage-from" type="number" min="1" value="1" required inputmode="numeric" /></label>
+                <label>إلى الآية <input id="passage-to" type="number" min="1" value="7" required inputmode="numeric" /></label>
+              </div>
+              <label class="passage-check"><input id="passage-hide" type="checkbox" /> <span>أخفِ الكلمات حتى أقرأها</span></label>
+              <button id="btn-passage" class="primary-btn" type="submit">ابدأ هذا المقطع</button>
+            </form>
             </div>
 
             <div id="view-loading" class="view" hidden>
@@ -132,6 +141,7 @@
                 <span class="live-meter" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span><span></span></span>
                 <span class="live-text"><strong id="live-title">جارٍ الاستماع</strong><span id="live-detail">اقرأ من أي موضع. الصوت يبقى على جهازك.</span></span>
               </div>
+              <button id="btn-hint" class="secondary-btn" type="button" title="أظهر الكلمة التالية (H)">تلميح</button>
               <button id="btn-stop" class="secondary-btn" type="button"><span class="stop-icon" aria-hidden="true"></span><span>إيقاف</span></button>
             </div>
 
@@ -143,18 +153,6 @@
         </div>
 
         <div class="strip">
-          <details id="passage" class="disclosure">
-            <summary>راجع مقطعًا محددًا</summary>
-            <form id="passage-form" class="passage-form">
-              <p>اختر ما ستقرؤه. يلتزم تلاوة بالمقطع وينبّهك لأي كلمة ناقصة أو زائدة أو مختلفة.</p>
-              <label>السورة <select id="passage-surah" required><option value="">جارٍ التحميل…</option></select></label>
-              <div class="passage-range">
-                <label>من الآية <input id="passage-from" type="number" min="1" value="1" required inputmode="numeric" /></label>
-                <label>إلى الآية <input id="passage-to" type="number" min="1" value="7" required inputmode="numeric" /></label>
-              </div>
-              <button id="btn-passage" class="secondary-btn" type="submit">ابدأ هذا المقطع</button>
-            </form>
-          </details>
           <details id="tech" class="disclosure tech">
             <summary>تفاصيل تقنية</summary>
             <dl id="tech-list">

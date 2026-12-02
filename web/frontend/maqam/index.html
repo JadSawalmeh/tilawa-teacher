@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Learn the maqamat — Tilawa</title>
+    <meta name="description" content="Learn the maqamat of Quran recitation: hear each scale, see your voice's pitch live, and practise singing every note, quarter tones included." />
+    <meta name="theme-color" content="#0c1390" />
+    <link rel="icon" href="/icon-192.png" />
+  </head>
+  <body class="tajweed-page maqam-page has-tabbar">
+    <header class="appbar">
+      <a class="wordmark" href="/" aria-label="Tilawa home"><span>tilawa</span><span lang="ar">تلاوة</span></a>
+      <nav class="tools" aria-label="Tools">
+        <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3" /></svg><span>Recite</span></a>
+        <a href="/?memorise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg><span>Memorise</span></a>
+        <a href="/tajweed/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h14v16H6.5A2.5 2.5 0 004 21.5" /><path d="M8 7h8M8 11h5" /></svg><span>Tajweed</span></a>
+        <a href="/maqam/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h3l3-7 4 14 4-10 2 3h4" /></svg><span>Maqam</span></a>
+        <a href="/imam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M17 7c1.5 1 1.5 4 0 5M19.5 5c3 2.5 3 6.5 0 9" /></svg><span>Imam</span></a>
+      </nav>
+      <div class="side"><a class="wide" href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">GitHub</a></div>
+    </header>
+
+    <div class="tj-app">
+      <aside class="lessons" aria-label="Maqamat">
+        <div class="lessons-head">
+          <h1>Maqam</h1>
+          <p class="muted">Pick a maqam: hear it, then sing it back while the app shows your pitch.</p>
+        </div>
+        <div class="card base-card">
+          <div class="base-row">
+            <div><span class="eyebrow">Your base note</span><div id="base-name" class="base-name">—</div></div>
+            <div class="base-adjust">
+              <button id="base-down" class="btn small" type="button" aria-label="Lower base note">−</button>
+              <button id="base-up" class="btn small" type="button" aria-label="Higher base note">+</button>
+            </div>
+          </div>
+          <button id="base-find" class="btn small" type="button">Find it from my voice</button>
+          <p id="base-help" class="muted note">Every maqam starts on your base note (qarar): a low, relaxed note you can hold comfortably.</p>
+        </div>
+        <nav id="maqam-list" class="lesson-list"></nav>
+      </aside>
+
+      <main class="tj-main">
+        <div class="tabs" role="tablist" aria-label="Mode">
+          <button role="tab" id="tab-learn" aria-controls="panel-learn" aria-selected="true">Learn</button>
+          <button role="tab" id="tab-practice" aria-controls="panel-practice" aria-selected="false">Practise</button>
+          <button role="tab" id="tab-free" aria-controls="panel-free" aria-selected="false">Free recite</button>
+        </div>
+
+        <section id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" class="panel">
+          <div id="learn"></div>
+        </section>
+
+        <section id="panel-practice" role="tabpanel" aria-labelledby="tab-practice" class="panel" hidden>
+          <div class="toolbar">
+            <label>Accuracy <select id="p-tol"><option value="40">Gentle (±40¢)</option><option value="25" selected>Normal (±25¢)</option><option value="15">Strict (±15¢)</option></select></label>
+            <label>Direction <select id="p-dir"><option value="updown" selected>Up and down</option><option value="up">Up only</option><option value="down">Down only</option></select></label>
+            <button id="p-start" class="btn primary" type="button">Start practice</button>
+            <button id="p-again" class="btn" type="button" hidden>Hear note again</button>
+            <button id="p-skip" class="btn ghost" type="button" hidden>Skip</button>
+          </div>
+          <div class="card coach">
+            <div id="p-prompt" class="coach-prompt">The app plays a note, then you sing it and hold it.</div>
+            <div id="p-hint" class="coach-hint muted">Headphones help: the app stays quiet while it listens.</div>
+            <ol id="p-dots" class="dots" aria-label="Progress"></ol>
+          </div>
+          <canvas id="p-chart" class="chart" aria-label="Your pitch over time"></canvas>
+          <div id="p-result"></div>
+        </section>
+
+        <section id="panel-free" role="tabpanel" aria-labelledby="tab-free" class="panel" hidden>
+          <div class="toolbar">
+            <button id="f-start" class="btn primary" type="button">Start listening</button>
+            <button id="f-reset" class="btn" type="button">Clear</button>
+            <label class="check"><input id="f-drone" type="checkbox" /> Base-note drone <span class="muted">(use headphones)</span></label>
+          </div>
+          <p class="muted note free-help">Recite or sing anything. The lines are the notes of the maqam picked on the left. After 10 seconds or so, the app guesses which maqam your notes fit.</p>
+          <div class="free-grid">
+            <canvas id="f-chart" class="chart" aria-label="Your pitch over time"></canvas>
+            <div class="card guess"><h3 class="section-title">Your notes fit</h3><div id="f-guess" class="guess-list"><p class="muted">Start listening and recite for a while.</p></div></div>
+          </div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/maqam/main.ts"></script>
+  </body>
+</html>

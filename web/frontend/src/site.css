@@ -348,3 +348,12 @@ html[lang="ar"] .wordmark { flex-direction: row-reverse; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
 }
+
+/* Memorisation with the text hidden: a passage's words stay blank (a faint bar) until recited or hinted. */
+.passage-form .passage-check { display: flex; flex-direction: row; align-items: center; gap: 10px; font-size: 15px; cursor: pointer; }
+.passage-form .passage-check input { width: 20px; height: 20px; padding: 0; accent-color: var(--heat); }
+#btn-hint { display: none; }
+body[data-veil] #btn-hint { display: inline-flex; }
+body[data-veil] .verse .word:not(.said, .current, .mark, .peek) { opacity: 1; color: transparent; }
+body[data-veil] .verse .word:not(.said, .current, .mark, .peek)::before { opacity: 0.3; }
+.verse .peek:not(.said, .current, .mark) { opacity: 1; color: #f2d48a; }

@@ -75,6 +75,15 @@ export function createApp(env = process.env) {
   app.get("/ar", (c) => c.redirect("/ar/", 301));
   app.get("/ar/", serveStatic({ root: "./dist", path: "ar/index.html" }));
 
+  app.get("/tajweed", (c) => c.redirect("/tajweed/", 301));
+  app.get("/tajweed/", serveStatic({ root: "./dist", path: "tajweed/index.html" }));
+
+  app.get("/maqam", (c) => c.redirect("/maqam/", 301));
+  app.get("/maqam/", serveStatic({ root: "./dist", path: "maqam/index.html" }));
+
+  app.get("/imam", (c) => c.redirect("/imam/", 301));
+  app.get("/imam/", serveStatic({ root: "./dist", path: "imam/index.html" }));
+
   app.get("/help", (c) => c.redirect("/help/", 301));
   app.get("/help/", serveStatic({ root: "./dist", path: "help/index.html" }));
 

@@ -1,0 +1,64 @@
+/* Maqam page: shares the tajweed page's paper theme (tajweed.css); these are its own parts. */
+.base-card { display: grid; gap: 10px; margin-top: 16px; padding: 14px 16px; }
+.base-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.base-name { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.base-adjust { display: flex; gap: 6px; }
+.base-adjust .btn { width: 34px; padding: 0; justify-content: center; font-size: 18px; }
+.base-card > .btn { justify-self: start; }
+.lesson-link .ar { font-size: 14px; }
+.lesson-link[aria-current] .ar { color: rgb(255 255 255 / 0.7); }
+.lesson-list { gap: 2px; }
+@media (max-width: 899px) { .base-card { margin-top: 10px; } .base-card .note { display: none; } }
+
+/* The scale as a row of notes with the step sizes between them. */
+.scale-card { display: grid; gap: 14px; }
+.ladder { display: flex; align-items: flex-end; gap: 4px; overflow-x: auto; padding: 4px 2px 8px; }
+.rung {
+  flex: 1 1 0; display: grid; justify-items: center; gap: 2px; min-width: 44px; max-width: 80px; padding: 10px 4px; border-radius: 14px;
+  border: 1.5px solid var(--line); background: #fff; transition: transform 0.1s, border-color 0.15s;
+}
+.rung:hover { border-color: var(--ink); }
+.rung:active { transform: scale(0.96); }
+.rung .deg { font-size: 12px; font-weight: 700; color: var(--ink-2); }
+.rung .nm { font-size: 18px; font-weight: 700; white-space: nowrap; }
+.rung.home { border-color: var(--cobalt); background: #eef0ff; }
+.rung.quarter { border-color: #e0a54a; background: #fff6e6; }
+.rung.quarter .nm { color: #9a5c00; }
+.gap { align-self: center; font-size: 13px; font-weight: 700; color: var(--ink-2); min-width: 22px; text-align: center; }
+.gap.quarter { color: #9a5c00; }
+.gap.wide { color: var(--cobalt); }
+.btn[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+/* Practice */
+.coach { display: grid; gap: 6px; margin-bottom: 12px; }
+.coach-prompt { font-size: clamp(20px, 2.4vw, 26px); font-weight: 700; letter-spacing: -0.01em; }
+.coach-hint { font-size: 17px; font-weight: 650; min-height: 1.5em; }
+.coach-hint.ok { color: #1d7a45; }
+.coach-hint.warn { color: #b25e00; }
+.dots { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; }
+.dot-step { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-size: 12px; font-weight: 700; background: #ece7d8; color: var(--ink-2); }
+.dot-step.now { background: var(--cobalt); color: #fff; }
+.dot-step.hit { background: #d6f1e0; color: #1d7a45; }
+.dot-step.miss { background: #fbe0de; color: #b3261e; }
+.chart { display: block; width: 100%; height: clamp(260px, 42svh, 440px); background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.result { display: grid; gap: 12px; margin-top: 12px; }
+.tips { display: grid; gap: 8px; padding-inline-start: 20px; }
+.toolbar .check { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--ink); align-self: center; }
+.toolbar .check input { width: 18px; height: 18px; padding: 0; accent-color: var(--cobalt); }
+
+/* Free recite */
+.free-help { margin-bottom: 12px; max-width: 70ch; }
+.free-grid { display: grid; gap: 12px; }
+@media (min-width: 1100px) { .free-grid { grid-template-columns: minmax(0, 1fr) 260px; align-items: start; } }
+.guess-list { display: grid; gap: 10px; }
+.guess-row { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 10px; font-weight: 600; font-size: 15px; }
+.guess-row .bar { height: 10px; border-radius: 999px; background: #ece7d8; overflow: hidden; }
+.guess-row .bar > span { display: block; height: 100%; background: #a9b0f3; border-radius: inherit; transition: width 0.4s; }
+.guess-row.top .bar > span { background: var(--cobalt); }
+.guess-row.top .nm { color: var(--cobalt); }
+@media (max-width: 560px) {
+  .ladder { gap: 2px; }
+  .rung { min-width: 32px; padding: 8px 2px; border-radius: 10px; }
+  .rung .nm { font-size: 14px; }
+  .gap { min-width: 14px; font-size: 11px; }
+}

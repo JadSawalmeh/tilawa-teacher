@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Recite like an imam — Tilawa</title>
+    <meta name="description" content="Listen to a master reciter, recite the same ayah, and see how your melody and long notes compare, with tips on how to match him." />
+    <meta name="theme-color" content="#0c1390" />
+    <link rel="icon" href="/icon-192.png" />
+  </head>
+  <body class="tajweed-page imam-page has-tabbar">
+    <header class="appbar">
+      <a class="wordmark" href="/" aria-label="Tilawa home"><span>tilawa</span><span lang="ar">تلاوة</span></a>
+      <nav class="tools" aria-label="Tools">
+        <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3" /></svg><span>Recite</span></a>
+        <a href="/?memorise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg><span>Memorise</span></a>
+        <a href="/tajweed/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h14v16H6.5A2.5 2.5 0 004 21.5" /><path d="M8 7h8M8 11h5" /></svg><span>Tajweed</span></a>
+        <a href="/maqam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h3l3-7 4 14 4-10 2 3h4" /></svg><span>Maqam</span></a>
+        <a href="/imam/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M17 7c1.5 1 1.5 4 0 5M19.5 5c3 2.5 3 6.5 0 9" /></svg><span>Imam</span></a>
+      </nav>
+      <div class="side"><a class="wide" href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">GitHub</a></div>
+    </header>
+
+    <div class="tj-app">
+      <aside class="lessons" aria-label="Choose an ayah">
+        <div class="lessons-head">
+          <h1>Recite like an imam</h1>
+          <p class="muted">Listen to a master reciter, recite the same ayah, and see where your melody and long notes differ.</p>
+        </div>
+        <div class="card pick-card">
+          <label>Reciter <select id="i-reciter"></select></label>
+          <label>Surah <select id="i-surah"></select></label>
+          <div class="pick-row">
+            <label>Ayah <input id="i-ayah" type="number" min="1" value="2" inputmode="numeric" /></label>
+            <button id="i-prev" class="btn small" type="button" aria-label="Previous ayah">←</button>
+            <button id="i-next" class="btn small" type="button" aria-label="Next ayah">→</button>
+          </div>
+          <p class="muted note">Short ayahs are best to start. Mujawwad reciters (the slow, melodic style) show the maqam most clearly.</p>
+        </div>
+      </aside>
+
+      <main class="tj-main imam-main">
+        <div id="i-ayah-text" class="card ayah-card quran" dir="rtl" lang="ar"></div>
+
+        <section class="card step">
+          <div class="step-head"><span class="step-num">1</span><h2>Listen</h2><span id="i-status" class="muted note"></span></div>
+          <div class="step-actions">
+            <button id="i-play" class="btn primary" type="button" disabled><span class="play-icon" aria-hidden="true"></span><span>Play the imam</span></button>
+            <span id="i-maqam" class="muted note"></span>
+          </div>
+        </section>
+
+        <section class="card step">
+          <div class="step-head"><span class="step-num">2</span><h2>Your turn</h2></div>
+          <div class="step-actions">
+            <button id="i-rec" class="btn primary rec" type="button" disabled><span class="rec-dot" aria-hidden="true"></span><span>Record</span></button>
+            <label class="check"><input id="i-along" type="checkbox" /> Recite along with him <span class="muted">(headphones)</span></label>
+            <span id="i-rec-time" class="muted note"></span>
+          </div>
+        </section>
+
+        <section class="card step">
+          <div class="step-head"><span class="step-num">3</span><h2>How you compare</h2></div>
+          <div class="legend-line"><span class="key imam"></span> Imam <span class="key you"></span> You <span class="key hold"></span> His long notes <span class="muted">· pitch is measured from each voice's own base note, so a higher or lower voice is fine.</span></div>
+          <canvas id="i-chart" class="chart" aria-label="The imam's melody and yours"></canvas>
+          <div id="i-result"></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/src/imam/main.ts"></script>
+  </body>
+</html>

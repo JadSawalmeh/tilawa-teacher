@@ -1,0 +1,45 @@
+/* The home page as an app: the app bar on top (src/app.css), the workspace filling the rest of the screen, a control
+   panel on the left of wide screens and the mushaf on the right. The marketing sections stay in the HTML (for the
+   site, and search engines) but the app doesn't show them. */
+body.app .about, body.app .compare, body.app .developers, body.app #blog { display: none; }
+body.app .hero { min-height: calc(100svh - 60px); padding-top: 12px; }
+
+body.app h1 { font-size: clamp(24px, 6vw, 34px); line-height: 1.1; padding: 6px 0 0; }
+.intro-sub { font-size: 15px; line-height: 1.45; opacity: 0.8; max-width: 34em; padding: 6px 0 2px; }
+body.app:not([data-view="idle"]) :is(h1, .intro-sub) { display: none; }
+
+/* Modes: the Start button for Recite, the passage form for Memorise. */
+body:not([data-mode="memorise"]) .memorise-only { display: none; }
+body[data-mode="memorise"] #btn-start, body[data-mode="memorise"] #view-idle .demo-note { display: none; }
+#view-idle .passage-form { width: 100%; padding: 0; }
+#view-idle .passage-form > p { display: none; } /* the subtitle above says it */
+#view-idle .passage-form .primary-btn { height: 52px; font-size: 16px; }
+
+/* The strip (Details, scope) as quiet small print. */
+body.app .strip { padding-top: 0; }
+
+@media (min-width: 1100px) {
+  body.app.hero-mushaf .hero {
+    grid-template-rows: auto auto minmax(0, 1fr) auto; height: calc(100svh - 60px); min-height: 600px; padding-top: 28px;
+  }
+  body.app.hero-mushaf h1 { grid-column: 1; grid-row: 1; align-self: end; font-size: clamp(30px, 2.6vw, 44px); padding: 0; }
+  body.app.hero-mushaf .intro-sub { grid-column: 1; grid-row: 2; padding-top: 10px; }
+  body.app.hero-mushaf .stage { grid-row: 1 / 5; }
+  body.app.hero-mushaf .notes-wrap { grid-row: 3; align-self: end; }
+  body.app.hero-mushaf .dock { grid-row: 4; }
+  /* The idle controls sit on a panel. */
+  body.app.hero-mushaf[data-view="idle"] .dock {
+    background: rgb(255 255 255 / 0.07); border: 1px solid rgb(255 255 255 / 0.12); border-radius: 22px;
+    padding: 22px; margin-bottom: 20px; align-self: end;
+  }
+  body.app.hero-mushaf[data-view="idle"] .dock .primary-btn { width: 100%; }
+  body.app.hero-mushaf:not([data-view="idle"]) .hero { grid-template-rows: minmax(0, 1fr) auto auto; }
+  body.app.hero-mushaf:not([data-view="idle"]) .stage { grid-row: 1; }
+  body.app.hero-mushaf:not([data-view="idle"]) .notes-wrap { grid-row: 2; }
+  body.app.hero-mushaf:not([data-view="idle"]) .dock { grid-row: 3; }
+}
+
+@media (max-width: 719px) {
+  body.app .hero { min-height: calc(100svh - 52px - 64px - env(safe-area-inset-bottom)); }
+  .intro-sub { font-size: 14px; }
+}

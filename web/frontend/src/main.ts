@@ -2,6 +2,8 @@ import "@fontsource-variable/bricolage-grotesque/standard.css";
 import "@fontsource/amiri-quran/arabic-400.css";
 import "./arabic-font.css";
 import "./site.css";
+import "./app.css";
+import "./app-home.css";
 import { ayahsRecited, type CheckerEvent, type EngineEvent, type MemorizationPassage, type PositionEvent, type TilawaSession, type WordRef } from "@tilawa/core";
 // The engine (and onnxruntime-web, most of the JavaScript) loads when the user presses Start.
 import type { LoadProgress, Microphone, Tilawa } from "@tilawa/core/web";
@@ -177,14 +179,56 @@ interface Take {
   mic: Microphone | null;
   events: EngineEvent[];
   view: RecitationView;
+  veil: Veil | null;
+}
+
+/**
+ * Memorisation with the text hidden: a declared passage's words stay blank until the reciter says them. `words` is
+ * the passage in reading order ("s:a:w", w the 0-based display word); `at` is the furthest word recited.
+ */
+interface Veil {
+  words: string[];
+  order: Map<string, number>;
+  at: number;
+  next: number;
+  hints: number;
+}
+
+function createVeil(quran: QuranText, p: MemorizationPassage): Veil {
+  const words: string[] = [];
+  for (let a = p.fromAyah; a <= p.toAyah; a++)
+    quran.get(ayahKey(p.surah, a))?.words.forEach((_, i) => words.push(`${p.surah}:${a}:${i}`));
+  return { words, order: new Map(words.map((k, i) => [k, i])), at: -1, next: 0, hints: 0 };
+}
+
+const HIDE_KEY = "tilawa:hide-text";
+const hideBox = $<HTMLInputElement>("passage-hide");
+hideBox.checked = localStorage.getItem(HIDE_KEY) !== "0"; // on unless switched off
+hideBox.addEventListener("change", () => localStorage.setItem(HIDE_KEY, hideBox.checked ? "1" : "0"));
+
+/** Shows the next word the reciter hasn't said (or been shown) yet. */
+function hint() {
+  const v = take?.veil;
+  if (!v) return;
+  const i = Math.max(v.at + 1, v.next);
+  const k = v.words[i];
+  if (!k) return;
+  v.next = i + 1;
+  v.hints++;
+  const [s, a, w] = k.split(":").map(Number);
+  mushaf?.peek(s, a, w);
+  take!.view.peek(k);
 }
 
 let take: Take | null = null;
 let starting = false;
+/** The last declared passage: "Recite again" repeats it. */
+let lastPassage: MemorizationPassage | undefined;
 
 async function start(passage?: MemorizationPassage) {
   if (starting || take) return;
   starting = true;
+  lastPassage = passage;
   // Before any await: keeps the tap's user gesture for iOS audio (listen() takes ownership).
   let prepared = prepareMic();
   try {
@@ -195,7 +239,8 @@ async function start(passage?: MemorizationPassage) {
     const session = passage
       ? tilawa.startMemorization(passage, { confirm: { after: "next-word" } })
       : tilawa.startFreeRecitation();
-    const current: Take = { session, mic: null, events: [], view: new RecitationView(quran, passage ?? null) };
+    const veil = passage && hideBox.checked ? createVeil(quran, passage) : null;
+    const current: Take = { session, mic: null, events: [], view: new RecitationView(quran, passage ?? null, veil), veil };
     session.subscribe((e) => {
       current.events.push(e);
       current.view.handle(e);
@@ -213,6 +258,12 @@ async function start(passage?: MemorizationPassage) {
     }
     take = current;
     show("listening");
+    // After show(): entering a view resets the mushaf's lights.
+    if (veil && passage) {
+      document.body.dataset.veil = "1";
+      mushaf?.veil(Array.from({ length: passage.toAyah - passage.fromAyah + 1 }, (_, i) => ayahKey(passage.surah, passage.fromAyah + i)));
+      current.view.showVeiled(passage);
+    } else delete document.body.dataset.veil;
   } catch (e) {
     prepared?.release();
     if (e instanceof Error && e.name === "AbortError") return show("idle");
@@ -237,7 +288,8 @@ async function stop() {
   take = null;
   $<HTMLButtonElement>("btn-stop").disabled = false;
   const mistakes = t.session.mistakes().filter(isShown);
-  $("summary").textContent = summary(t.view.quran, ayahsRecited(t.events), mistakes.length);
+  delete document.body.dataset.veil;
+  $("summary").textContent = summary(t.view.quran, ayahsRecited(t.events), mistakes.length) + (t.veil ? ` ${hintSummary(t.veil.hints)}` : "");
   t.session.dispose();
   show("stopped");
   field?.lit(ayahsRecited(t.events).map((a) => field!.index(a.surah, a.ayah)));
@@ -262,6 +314,11 @@ function summary(quran: QuranText, recited: { surah: number; ayah: number }[], m
   }
   const notes = mistakes === 0 ? "Nothing to look at again." : mistakes === 1 ? "One word is worth a second look." : `${mistakes} words are worth a second look.`;
   return `You recited ${runs.join(", ")}. ${notes}`;
+}
+
+function hintSummary(n: number): string {
+  if (AR) return n === 0 ? "من غير أي تلميح." : n === 1 ? "استعنت بتلميح واحد." : n === 2 ? "استعنت بتلميحين." : `استعنت بـ${n} ${n <= 10 ? "تلميحات" : "تلميحًا"}.`;
+  return n === 0 ? "No hints used." : n === 1 ? "You used one hint." : `You used ${n} hints.`;
 }
 
 /** A surah's name in the page's language (the Arabic name drops the leading "سورة"). */
@@ -407,15 +464,21 @@ class RecitationView {
   private readonly ayah = $("ayah");
   readonly quran: QuranText;
 
-  constructor(quran: QuranText, passage: MemorizationPassage | null) {
+  private readonly veil: Veil | null;
+  private readonly peeked = new Set<string>();
+
+  constructor(quran: QuranText, passage: MemorizationPassage | null, veil: Veil | null = null) {
     this.quran = quran;
+    this.veil = veil;
     this.ayah.replaceChildren();
     delete this.ayah.dataset.ref;
     delete this.ayah.dataset.word;
     $("notes").replaceChildren();
     $("notes-wrap").hidden = true;
     $("place").textContent = passage ? `${this.surahName(passage.surah)} ${passage.surah}:${passage.fromAyah}–${passage.toAyah}` : t("Listening", "جارٍ الاستماع");
-    $("hint").textContent = passage ? t("Begin the passage when you're ready.", "ابدأ المقطع متى شئت.") : t("Recite a few words. Tilawa will find your place.", "اقرأ بضع كلمات، وسيعرف تلاوة موضعك.");
+    $("hint").textContent = veil
+      ? t("The words appear as you recite them. Stuck? Press Hint (or H).", "تظهر الكلمات كلما قرأتها. توقفت؟ اضغط «تلميح» (أو H).")
+      : passage ? t("Begin the passage when you're ready.", "ابدأ المقطع متى شئت.") : t("Recite a few words. Tilawa will find your place.", "اقرأ بضع كلمات، وسيعرف تلاوة موضعك.");
     $("hint").hidden = false;
     $("live-title").textContent = t("Listening", "جارٍ الاستماع");
   }
@@ -423,6 +486,27 @@ class RecitationView {
   handle(e: EngineEvent) {
     if (e.type === "position") this.position(e);
     else if (e.type === "checker") this.checker(e);
+  }
+
+  /** A veiled take: the passage's first ayah, all hidden, before the reciter starts. */
+  showVeiled(p: MemorizationPassage) {
+    if (!this.shown) this.showWord({ surah: p.surah, ayah: p.fromAyah, word: 0 }, -1);
+  }
+
+  /** A hint: this word ("s:a:w") is shown before it's recited. */
+  peek(k: string) {
+    this.peeked.add(k);
+    const [s, a, w] = k.split(":").map(Number);
+    if (this.shown !== ayahKey(s, a)) this.showWord({ surah: s, ayah: a, word: 0 }, this.veilAt(s, a));
+    this.spans[w]?.classList.add("peek");
+  }
+
+  /** The display index of the furthest recited word in this ayah, or -1. */
+  private veilAt(s: number, a: number): number {
+    const v = this.veil;
+    if (!v || v.at < 0) return -1;
+    const [vs, va, vw] = v.words[v.at].split(":").map(Number);
+    return vs === s && va === a ? vw : vs > s || (vs === s && va > a) ? Infinity : -1;
   }
 
   private surahName(surah: number) {
@@ -457,7 +541,8 @@ class RecitationView {
     this.showWord(top.word);
   }
 
-  private showWord(w: WordRef) {
+  /** `pinned`: the display index to show as reached instead of the word's own (a veiled take before the first word). */
+  private showWord(w: WordRef, pinned?: number) {
     const key = ayahKey(w.surah, w.ayah);
     const ayah = this.quran.get(key);
     if (!ayah) return;
@@ -468,6 +553,7 @@ class RecitationView {
         span.className = "word";
         span.textContent = text;
         span.dataset.index = String(i);
+        if (this.peeked.has(`${key}:${i}`)) span.classList.add("peek");
         span.style.setProperty("--i", String(i));
         return span;
       });
@@ -482,7 +568,15 @@ class RecitationView {
       $("place").textContent = `${surahLabel(ayah, ayah.surah)} ${key}`;
       for (const m of this.marks.values()) this.applyMark(m);
     }
+    if (pinned !== undefined) {
+      this.spans.forEach((s, i) => { s.classList.toggle("said", i <= pinned); s.classList.remove("current"); });
+      return;
+    }
     const at = displayIndex(w.surah, w.ayah, w.word);
+    if (this.veil) {
+      const n = this.veil.order.get(`${key}:${at}`);
+      if (n !== undefined && n > this.veil.at) this.veil.at = n;
+    }
     // Keep the current word in view when the ayah is taller than the stage.
     const now = this.spans[at], wrap = this.ayah.parentElement!;
     if (now && wrap.scrollHeight > wrap.clientHeight)
@@ -588,9 +682,42 @@ function syncRange() {
   if (Number(to.value) > max || Number(to.value) < Number(from.value)) to.value = String(Math.min(max, Number(from.value) + 6));
 }
 
-$("passage").addEventListener("toggle", () => {
-  if (($("passage") as HTMLDetailsElement).open) void fillPassagePicker();
-});
+// ---------------------------------------------------------------------------------------------------------------
+// Modes: Recite (free recitation from anywhere) and Memorise (a declared passage, optionally hidden)
+
+type Mode = "recite" | "memorise";
+const MODE_TEXT: Record<Mode, [string, string]> = {
+  recite: [
+    t("Recite from anywhere", "اقرأ من أي موضع"),
+    t("Start reciting and Tilawa finds your place, then follows you word by word and notes anything missed, added or different.", "ابدأ القراءة وسيعرف تلاوة موضعك، ثم يتابعك كلمة كلمة وينبّهك إلى ما نقص أو زاد أو اختلف."),
+  ],
+  memorise: [
+    t("Memorise a passage", "احفظ مقطعًا"),
+    t("Pick a passage. Its words stay hidden and appear as you recite them; press Hint (or H) when you're stuck.", "اختر مقطعًا. تبقى كلماته مخفية وتظهر كلما قرأتها؛ اضغط «تلميح» (أو H) إن توقفت."),
+  ],
+};
+
+function setMode(mode: Mode) {
+  document.body.dataset.mode = mode;
+  $("intro-title").textContent = MODE_TEXT[mode][0];
+  $("intro-sub").textContent = MODE_TEXT[mode][1];
+  $("tool-recite").toggleAttribute("aria-current", mode === "recite");
+  $("tool-memorise").toggleAttribute("aria-current", mode === "memorise");
+  if (mode === "recite") $("tool-recite").setAttribute("aria-current", "page");
+  else $("tool-memorise").setAttribute("aria-current", "page");
+  if (mode === "memorise") void fillPassagePicker();
+}
+
+for (const [id, mode] of [["tool-recite", "recite"], ["tool-memorise", "memorise"]] as const)
+  $(id).addEventListener("click", (e) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey) return;
+    e.preventDefault();
+    history.replaceState(null, "", mode === "memorise" ? "?memorise" : location.pathname);
+    if (take || starting) return; // a take is under way: the mode applies to the next one
+    setMode(mode);
+    show("idle");
+  });
+setMode(params.has("memorise") ? "memorise" : "recite");
 $("passage-surah").addEventListener("change", syncRange);
 $("passage-from").addEventListener("change", syncRange);
 $<HTMLFormElement>("passage-form").addEventListener("submit", (ev) => {
@@ -606,10 +733,17 @@ $<HTMLFormElement>("passage-form").addEventListener("submit", (ev) => {
 // Buttons
 
 $("btn-start").addEventListener("click", () => void start());
-$("btn-again").addEventListener("click", () => void start());
-$("btn-retry-load").addEventListener("click", () => void start());
-$("btn-retry-mic").addEventListener("click", () => void start());
+$("btn-again").addEventListener("click", () => void start(lastPassage));
+$("btn-retry-load").addEventListener("click", () => void start(lastPassage));
+$("btn-retry-mic").addEventListener("click", () => void start(lastPassage));
 $("btn-stop").addEventListener("click", () => void stop());
+$("btn-hint").addEventListener("click", hint);
+document.addEventListener("keydown", (e) => {
+  if (e.key.toLowerCase() !== "h" || e.ctrlKey || e.metaKey || e.altKey || !take?.veil) return;
+  if (e.target instanceof Element && e.target.closest("input, select, textarea, [contenteditable]")) return;
+  e.preventDefault();
+  hint();
+});
 $("btn-cancel").addEventListener("click", () => loadAbort?.abort());
 window.addEventListener("pagehide", () => void take?.mic?.stop());
 

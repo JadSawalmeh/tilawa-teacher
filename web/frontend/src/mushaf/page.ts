@@ -454,7 +454,22 @@ export interface Lights {
   /** Ayahs lighting up on a lock: ayah key → start time. */
   glows: Map<string, number>;
   hover: string | null;
+  /**
+   * Memorisation: the ayahs (keys "s:a") whose words are hidden until recited, or null for a page that shows every
+   * word. A hidden word shows as a faint bar the length of the word.
+   */
+  veil: Set<string> | null;
+  /** Words ("s:a:w") recited in this veiled take. Unlike `said`, kept when the tracker loses and refinds its place. */
+  revealed: Set<string>;
+  /** Words shown as a hint: drawn in gold until recited. */
+  peeked: Set<string>;
 }
+
+/** Ink sentinel for a hidden word (drawn as a bar, not text). */
+const VEILED = "veil";
+const PEEK = "#8a5f12";
+const hiddenIn = (l: Lights, w: Word) =>
+  !!l.veil && !w.end && l.veil.has(w.a) && !l.revealed.has(w.k) && !l.peeked.has(w.k) && !l.marks.has(w.k) && w.k !== l.current;
 
 const CURSOR_MS = 240, GLOW_MS = 2300, GLOW_STEP = 45;
 const easeOut = (t: number) => 1 - (1 - t) ** 3;
@@ -522,7 +537,11 @@ export class PageArt {
         if (t > 0 && t < 1) marker = Math.max(marker, t < 0.22 ? (t / 0.22) * 0.26 : 0.26 * (1 - (t - 0.22) / 0.78) ** 1.4);
       }
       const mark = l.marks.has(w.k);
-      const ink = mark ? HEAT : w.k === l.current || w.end || l.said.has(w.k) || l.lits.has(w.a) ? COBALT : INK;
+      const ink = hiddenIn(l, w) ? VEILED
+        : mark ? HEAT
+        : w.k === l.current || w.end || l.said.has(w.k) || l.lits.has(w.a) || (l.veil && l.revealed.has(w.k)) ? COBALT
+        : l.peeked.has(w.k) ? PEEK
+        : INK;
       looks.set(w, { ink, marker: Math.round(marker * 400) / 400, hover: l.hover === w.k && l.hover !== l.current });
     }
 
@@ -608,6 +627,12 @@ export class PageArt {
     // The words: ink, cobalt once said, orange when worth a second look, paper on the cursor.
     g.font = `${f}px ${FONT}`;
     for (const [w, look] of touching) {
+      if (look.ink === VEILED) {
+        // A hidden word: a bar as long as the word, so the reciter can count what's left on the line.
+        g.fillStyle = "rgba(35, 28, 18, 0.14)";
+        g.beginPath(); g.roundRect(w.x0 + f * 0.04, w.y - f * 0.36, Math.max(f * 0.2, w.x1 - w.x0 - f * 0.08), f * 0.36, f * 0.1); g.fill();
+        continue;
+      }
       g.fillStyle = look.ink;
       g.fillText(w.text, w.x1, w.y);
       if (l.marks.has(w.k) && w.k !== l.current) {
@@ -624,7 +649,7 @@ export class PageArt {
       g.globalAlpha = pill.alpha;
       g.beginPath(); g.roundRect(...pill.r, f * 0.32); g.clip();
       g.fillStyle = PAPER;
-      for (const [w] of touching) if (w.x1 > pill.r[0] && w.x0 < pill.r[0] + pill.r[2] && Math.abs(w.y - cur!.y) < f) g.fillText(w.text, w.x1, w.y);
+      for (const [w, look] of touching) if (look.ink !== VEILED && w.x1 > pill.r[0] && w.x0 < pill.r[0] + pill.r[2] && Math.abs(w.y - cur!.y) < f) g.fillText(w.text, w.x1, w.y);
       g.restore();
     }
     g.restore();

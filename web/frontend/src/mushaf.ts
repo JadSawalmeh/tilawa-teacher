@@ -41,6 +41,13 @@ export interface Mushaf {
   follow(surah: number, ayah: number, word: number): void;
   /** A confirmed mistake on this word, or (on = false) one taken back. */
   mark(surah: number, ayah: number, word: number, on: boolean): void;
+  /**
+   * Memorisation: hides the words of these ayahs ("s:a") until they're recited, and turns to the first. Null shows
+   * every word again. Each call starts over (nothing revealed, no hints).
+   */
+  veil(ayahs: string[] | null): void;
+  /** A hint: shows this word (0-based display word) of a veiled ayah before it's recited. */
+  peek(surah: number, ayah: number, word: number): void;
   /** The whole text, from the engine's display text. */
   setText(text: QuranText): void;
   /** Called with the page each turn lands on. */
@@ -138,7 +145,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
   };
 
   // ------------------------------------------------------------------------------------------- Pages as textures
-  const lights: Lights = { said: new Set(), marks: new Set(), lits: new Set(), current: null, from: null, since: 0, glows: new Map(), hover: null };
+  const lights: Lights = { said: new Set(), marks: new Set(), lits: new Set(), current: null, from: null, since: 0, glows: new Map(), hover: null, veil: null, revealed: new Set(), peeked: new Set() };
   let version = 0; // bumps whenever the lights change
   type Art = { art: PageArt; tex: WebGLTexture | null; drawn: number; moving: boolean; used: number };
   const arts = new Map<string, Art>();
@@ -515,7 +522,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     pw = Math.floor(wide ? Math.min((W - 90) / 2, (H - 90) * RATIO) : Math.min(W - 34, (H - 50) * RATIO));
     ph = Math.round(pw / RATIO);
     book.pw = pw; book.ph = ph;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     // The canvas reaches above the box, so a page standing up as it turns isn't cut off at the top.
     lift = Math.round(Math.min(pw * 0.6, 300));
     root.style.setProperty("--lift", `${lift}px`);
@@ -538,8 +545,13 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
   const buffers: Float32Array[] = [];
   function wake() { if (!raf && visible) raf = requestAnimationFrame(frame); }
 
+  // Pacing: at most ~72 frames a second, so a 120 or 144 Hz screen draws every other refresh instead of every one.
+  let lastDraw = 0;
+
   function frame(t: number) {
     raf = 0;
+    if (t - lastDraw < 12) { raf = requestAnimationFrame(frame); return; }
+    lastDraw = t;
     now = t;
     const dt = Math.min(64, t - last); last = t;
     let busy = false;
@@ -573,8 +585,8 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     TL += (tl - TL) * kT; TR += (tr - TR) * kT;
     if (Math.abs(tl - TL) + Math.abs(tr - TR) > 0.02) busy = true;
 
-    // Pages from the worker: into textures, two a frame.
-    for (let n = 0; n < 2 && arrived.length; n++) { const [p, lo] = arrived.shift()!; texture(p, lo); }
+    // Pages from the worker: into textures, one a frame (each is a large upload, mipmaps and all).
+    if (arrived.length) { const [p, lo] = arrived.shift()!; texture(p, lo); }
     if (arrived.length) busy = true;
     // Pages a riffle is about to show (without a worker), a few milliseconds' worth a frame.
     for (let t0 = performance.now(), spent = 0; queue.length && spent < 4; ) {
@@ -642,6 +654,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     for (const a of arts.values()) if (a.moving && a.used === t) busy = true;
 
     // The book stays centred in the box, below the headroom.
+    if (book.flushMips(t)) busy = true;
     book.render({ ...cam, y: cam.y + lift / 2 / cam.zoom }, sheets, TL, TR);
     trim();
     if (busy || pan) wake();
@@ -654,6 +667,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     lights.current = lights.from = null;
     bump();
   }
+  function unveil() { lights.veil = null; lights.revealed.clear(); lights.peeked.clear(); }
   /** Frames the page an ayah is on (on a phone), turning to it first if it's elsewhere. */
   function show(i: number): Promise<void> {
     const p = pageOf(i);
@@ -666,7 +680,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     total,
     names,
     index,
-    survey() { mode = "rest"; overview = false; clear(); },
+    survey() { mode = "rest"; overview = false; unveil(); clear(); },
     search(candidates) {
       if (mode === "lock") clear();
       mode = "search";
@@ -690,6 +704,7 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
     lit(indexes) {
       mode = "rest"; overview = false;
       lights.said.clear(); lights.current = lights.from = null;
+      unveil();
       for (const i of indexes) { const [s, a] = ref(i); lights.lits.add(`${s}:${a}`); }
       bump();
       if (indexes.length) void show(indexes[0]);
@@ -700,12 +715,36 @@ export async function createMushaf(stage: HTMLElement): Promise<Mushaf> {
       if (lights.current) lights.said.add(lights.current);
       for (let j = 0; j < w; j++) lights.said.add(`${s}:${a}:${j}`);
       const k = `${s}:${a}:${w}`;
+      if (lights.veil) {
+        for (let j = 0; j <= w; j++) lights.revealed.add(`${s}:${a}:${j}`);
+        if (lights.current) lights.revealed.add(lights.current);
+        // Veiled ayahs the reciter has moved past show in full (the engine doesn't report every word, e.g. يس);
+        // a real miss is still flagged by the checker.
+        for (const va of lights.veil) {
+          const [vs, vn] = va.split(":").map(Number), vi = index(vs, vn);
+          if (vi < i) wordsOf(vi)?.forEach((_, j) => lights.revealed.add(`${va}:${j}`));
+        }
+      }
       if (k !== lights.current) { lights.from = lights.current; lights.current = k; lights.since = performance.now(); }
       bump();
     },
     mark(s, a, w, on) {
       const k = `${s}:${a}:${w}`;
       on ? lights.marks.add(k) : lights.marks.delete(k);
+      // A word worth a second look stays shown once the mistake is taken back: the reciter has seen it.
+      if (on && lights.veil) lights.revealed.add(k);
+      bump();
+    },
+    veil(ayahs) {
+      lights.revealed.clear(); lights.peeked.clear();
+      lights.veil = ayahs?.length ? new Set(ayahs) : null;
+      if (ayahs?.length) { const [s, a] = ayahs[0].split(":").map(Number); void show(index(s, a)); }
+      bump();
+    },
+    peek(s, a, w) {
+      lights.peeked.add(`${s}:${a}:${w}`);
+      const i = index(s, a), p = pageOf(i);
+      if (norm(p) !== at || focus !== (p % 2 ? "r" : "l")) void show(i);
       bump();
     },
     setText(text) {

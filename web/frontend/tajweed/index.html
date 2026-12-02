@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Learn tajweed — Tilawa</title>
+    <meta name="description" content="Learn the rules of tajweed one at a time, see them coloured in any passage of the Quran, listen to master reciters, and test yourself." />
+    <meta name="theme-color" content="#0c1390" />
+    <link rel="icon" href="/icon-192.png" />
+  </head>
+  <body class="tajweed-page has-tabbar">
+    <header class="appbar">
+      <a class="wordmark" href="/" aria-label="Tilawa home"><span>tilawa</span><span lang="ar">تلاوة</span></a>
+      <nav class="tools" aria-label="Tools">
+        <a href="/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3" /></svg><span>Recite</span></a>
+        <a href="/?memorise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg><span>Memorise</span></a>
+        <a href="/tajweed/" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h14v16H6.5A2.5 2.5 0 004 21.5" /><path d="M8 7h8M8 11h5" /></svg><span>Tajweed</span></a>
+        <a href="/maqam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12h3l3-7 4 14 4-10 2 3h4" /></svg><span>Maqam</span></a>
+        <a href="/imam/"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M17 7c1.5 1 1.5 4 0 5M19.5 5c3 2.5 3 6.5 0 9" /></svg><span>Imam</span></a>
+      </nav>
+      <div class="side"><a class="wide" href="https://github.com/yazinsai/tilawa" target="_blank" rel="noopener">GitHub</a></div>
+    </header>
+
+    <div class="tj-app">
+      <aside class="lessons" aria-label="Lessons">
+        <div class="lessons-head">
+          <h1>Tajweed</h1>
+          <p id="progress-note" class="muted">Pick a rule to learn it, see it in the Quran, then test yourself.</p>
+        </div>
+        <nav id="lesson-list" class="lesson-list"></nav>
+      </aside>
+
+      <main class="tj-main">
+        <div class="tabs" role="tablist" aria-label="Mode">
+          <button role="tab" id="tab-lesson" aria-controls="panel-lesson" aria-selected="true">Lesson</button>
+          <button role="tab" id="tab-reader" aria-controls="panel-reader" aria-selected="false">Read in colour</button>
+          <button role="tab" id="tab-quiz" aria-controls="panel-quiz" aria-selected="false">Quiz</button>
+          <button role="tab" id="tab-clock" aria-controls="panel-clock" aria-selected="false">Madd clock</button>
+        </div>
+
+        <section id="panel-lesson" role="tabpanel" aria-labelledby="tab-lesson" class="panel">
+          <div id="lesson"></div>
+        </section>
+
+        <section id="panel-reader" role="tabpanel" aria-labelledby="tab-reader" class="panel" hidden>
+          <div class="toolbar">
+            <label>Surah <select id="r-surah"></select></label>
+            <label>From <input id="r-from" type="number" min="1" value="1" inputmode="numeric" /></label>
+            <label>To <input id="r-to" type="number" min="1" value="7" inputmode="numeric" /></label>
+            <label>Reciter <select id="r-reciter"></select></label>
+            <label>Speed <select id="r-speed"><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option></select></label>
+            <button id="r-play" class="btn primary" type="button"><span class="play-icon" aria-hidden="true"></span><span>Play</span></button>
+          </div>
+          <details class="legend-wrap">
+            <summary>Colours <span class="muted">· choose which rules to colour. Tap a coloured letter to see its rule.</span></summary>
+            <div id="legend" class="legend"></div>
+          </details>
+          <div class="reader-wrap">
+            <div id="reader" class="reader quran" dir="rtl" lang="ar"></div>
+            <aside id="sheet" class="sheet" hidden aria-live="polite"></aside>
+          </div>
+        </section>
+
+        <section id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" class="panel" hidden>
+          <div class="quiz-head">
+            <div><strong>Spot the rule</strong> <span class="muted">Which rule applies to the highlighted letter?</span></div>
+            <div class="score"><span id="q-score">0 / 0</span> <span id="q-streak" class="chip">Streak 0</span></div>
+          </div>
+          <div id="quiz" class="quiz"></div>
+        </section>
+
+        <section id="panel-clock" role="tabpanel" aria-labelledby="tab-clock" class="panel" hidden>
+          <p class="muted clock-intro">Madd and ghunnah are measured in counts (ḥarakāt). Say the word, hold the coloured part, and the clock tells you how many counts you held.</p>
+          <div id="c-rules" class="legend-group clock-rules"></div>
+          <div class="card clock-card">
+            <div class="clock-top">
+              <div><p id="c-rule" class="eyebrow"></p><p id="c-tip" class="muted note"></p></div>
+              <div id="c-lengths" class="clock-lengths"></div>
+            </div>
+            <div class="clock-word quran" dir="rtl" lang="ar"><span id="c-word"></span></div>
+            <div class="clock-word-actions"><button id="c-word-next" class="link" type="button">Another word</button></div>
+            <div class="clock-meter">
+              <div class="clock-count"><strong id="c-count">0.0</strong> <span class="muted">counts</span></div>
+              <div class="clock-bar"><span id="c-zone" class="zone"></span><span id="c-fill" class="fill"></span></div>
+              <div id="c-marks" class="clock-marks"></div>
+            </div>
+            <p id="c-verdict" class="clock-verdict" aria-live="polite"></p>
+            <div class="lesson-actions">
+              <button id="c-start" class="btn primary rec" type="button">Start</button>
+              <button id="c-demo" class="btn" type="button">Hear the length</button>
+            </div>
+            <div id="c-history" class="clock-history"></div>
+          </div>
+          <div class="toolbar clock-pace">
+            <label>One count <select id="c-pace"></select></label>
+            <button id="c-tap" class="btn small" type="button">Tap your own count (4 taps)</button>
+          </div>
+        </section>
+      </main>
+    </div>
+    <audio id="audio" crossorigin="anonymous" preload="none"></audio>
+    <script type="module" src="/src/tajweed/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,44 @@
+/* Recite like an imam: the steps (listen, record, compare) as cards down the page. */
+.imam-main { display: grid; gap: 14px; align-content: start; max-width: 1000px; }
+.pick-card { display: grid; gap: 10px; margin-top: 16px; }
+.pick-card label { display: grid; gap: 3px; font-size: 12px; font-weight: 650; color: var(--ink-2); }
+.pick-card select, .pick-card input { height: 40px; border: 1px solid var(--line); border-radius: 10px; background: #fff; padding: 0 10px; font-size: 15px; color: var(--ink); width: 100%; }
+.pick-row { display: flex; align-items: end; gap: 6px; }
+.pick-row label { flex: 1; }
+.pick-row .btn { width: 40px; height: 40px; padding: 0; justify-content: center; }
+@media (max-width: 899px) { .pick-card { grid-template-columns: 1fr 1fr; } .pick-card .note { display: none; } .pick-row { grid-column: 1 / -1; } }
+
+.ayah-card { text-align: center; }
+.ayah-text { font-size: clamp(26px, 3.4vw, 38px); line-height: 2; }
+.ayah-ref { font-family: var(--sans); font-size: 13px; }
+.step { display: grid; gap: 12px; }
+.step-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.step-head h2 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+.step-num { width: 28px; height: 28px; border-radius: 50%; background: var(--cobalt); color: #fff; display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.step-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.step-actions .check { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+.step-actions .check input { width: 18px; height: 18px; accent-color: var(--cobalt); }
+.btn:disabled { opacity: 0.45; cursor: default; }
+.rec-dot { width: 10px; height: 10px; border-radius: 50%; background: #ff5a4f; }
+.rec.recording { background: #c62828; border-color: #c62828; }
+.rec.recording .rec-dot { background: #fff; border-radius: 2px; animation: pulse 1s infinite; }
+@keyframes pulse { 50% { opacity: 0.4; } }
+
+.legend-line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 13px; font-weight: 600; }
+.key { display: inline-block; width: 18px; height: 4px; border-radius: 2px; }
+.key.imam { background: rgb(23 24 29 / 0.55); }
+.key.you { background: var(--cobalt); }
+.key.hold { height: 12px; background: rgb(217 138 28 / 0.3); }
+.imam-page .chart { cursor: pointer; height: clamp(220px, 34svh, 360px); }
+
+.meters { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.meter { display: grid; gap: 4px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.meter strong { font-size: 30px; line-height: 1; letter-spacing: -0.02em; }
+.meter .bar { height: 6px; border-radius: 999px; background: #ece7d8; overflow: hidden; }
+.meter .bar > span { display: block; height: 100%; background: var(--cobalt); }
+#i-result { display: grid; gap: 12px; }
+.tip-list { list-style: none; display: grid; gap: 8px; }
+.tip { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 14px; background: #fff; }
+.tip p { margin-top: 2px; }
+.tip-actions { display: flex; gap: 6px; flex: none; }
+@media (max-width: 600px) { .tip { flex-direction: column; align-items: stretch; } }
