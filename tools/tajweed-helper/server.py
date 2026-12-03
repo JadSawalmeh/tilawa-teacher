@@ -35,12 +35,19 @@ def log(*a):
 def load_model():
     global muaalem
     try:
+        import os
+
+        # On a Mac, any operation the Apple chip can't run falls back to the processor instead of failing.
+        os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
         import torch
         from quran_muaalem import Muaalem
 
-        device = "cuda" if torch.cuda.is_available() else "cpu"
+        # TILAWA_DEVICE=cpu forces the processor (e.g. if the Mac's chip gives odd results).
+        device = os.environ.get("TILAWA_DEVICE") or (
+            "cuda" if torch.cuda.is_available() else "mps" if torch.backends.mps.is_available() else "cpu")
         dtype = torch.float32  # half precision overflows on longer ayahs (blank output)
-        log(f"Loading the tajweed model on {device} ({'graphics card' if device == 'cuda' else 'processor, slower'})...")
+        where = {"cuda": "NVIDIA graphics card", "mps": "Apple chip"}.get(device, "processor, a few seconds per ayah")
+        log(f"Loading the tajweed model on {device} ({where})...")
         muaalem = Muaalem(device=device, dtype=dtype)
         state["device"] = device
         # Warm up so the first real check is quick.

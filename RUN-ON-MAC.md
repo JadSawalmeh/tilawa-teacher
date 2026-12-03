@@ -1,20 +1,21 @@
 # Running the Tilawa teaching app on a Mac
 
-This fork adds teaching tools to the Tilawa demo site:
+One screen with three modes, plus a tajweed checker:
 
-- **Memorise**: the Quran stays hidden until you recite each word.
-- **Tajweed** (`/tajweed/`): lessons for each rule, any passage coloured by rule, a quiz, and a madd clock that times how long you hold a madd or ghunnah.
-- **Maqam** (`/maqam/`): the 8 main maqamat. Hear each scale, see your pitch live, practise note by note, and get a guess of which maqam you're reciting in.
-- **Imam** (`/imam/`): listen to a famous reciter, recite the same ayah, and see where your melody and long notes differ from his.
+- **Recite**: Tilawa follows a passage word by word and marks missed or wrong words.
+- **Memorise**: the words stay hidden until you say them. Hint button, and an optional "Must fix mistakes" lock.
+- **Imitate**: the imam recites a phrase, you repeat it, and you get a melody score and tips for each phrase.
+- **Tajweed AI**: after every ayah, words with a broken rule are underlined (madd and ghunnah length, qalqalah,
+  heavy/light letters, missed or wrong sounds). Tap a word to hear the imam say it and see how to fix it.
+- **Progress** (streak, scores, the rules you break most) and **Learn** (tajweed lessons, quiz, maqams) are in the top bar.
 
-## 1. Install Node.js (once)
+## 1. Install Node.js and Python (once)
 
-You need Node.js 20.12 or newer. Download the LTS installer from https://nodejs.org and run it.
-To check it worked, open **Terminal** and run:
+- **Node.js** 20.12 or newer: download the LTS installer from https://nodejs.org and run it.
+- **Python** 3.10 or newer, for the tajweed checker: download the macOS installer from
+  https://www.python.org/downloads/macos/ and run it. (The Python that comes with macOS is too old.)
 
-```bash
-node -v
-```
+To check, open **Terminal** and run `node -v` and `python3 --version`.
 
 ## 2. Download and build (once)
 
@@ -32,16 +33,29 @@ echo "VITE_TILAWA_ASSET_BASE=https://tilawa.dev/v2/" > .env.local
 
 The last line points the app at the speech-recognition files hosted on tilawa.dev, so you don't have to download them.
 
-## 3. Start it
+## 3. Start the tajweed checker
 
-Every time you want to use it, run this from the `tilawa-teacher/web/frontend` folder:
+In Finder, open the `tilawa-teacher/tools/tajweed-helper` folder and double-click **start.command**.
+Leave its window open while you practise.
+
+- The first time, it sets itself up (about 2 GB of downloads, 10–20 minutes) and then downloads the
+  model (about 1.2 GB). After that it starts in under a minute.
+- It uses the Mac's own chip when it can. If the marks ever look like nonsense, close it and run
+  `TILAWA_DEVICE=cpu ./start.command` in Terminal from that folder to use the processor instead.
+- If macOS says it can't open the file, right-click it, choose **Open**, then **Open** again.
+
+You can skip this step: the app still checks words and melody, just not tajweed.
+
+## 4. Start the app
+
+Every time, in a second Terminal window, from the `tilawa-teacher/web/frontend` folder:
 
 ```bash
 npm run dev
 ```
 
-Then open **http://localhost:5173** in Chrome. Use `localhost`: browsers only allow the microphone on localhost or secure (https) sites.
-When the page asks to use the microphone, click **Allow**. Press `Ctrl+C` in Terminal to stop the app.
+Then open **http://localhost:5173** in Chrome and click **Allow** when it asks for the microphone.
+The badge at the top turns green ("Tajweed AI on") once the checker is ready. Press `Ctrl+C` in Terminal to stop.
 
 ## Getting updates
 
@@ -54,7 +68,8 @@ cd ../../web/frontend && npm ci
 
 ## Tips
 
-- Use **headphones** whenever the app plays sound while you recite: the base-note drone, "Recite along with him" on the Imam page, and the madd clock's ticks. Otherwise the microphone hears the app instead of you.
-- On the **Maqam** page, press "Find it from my voice" first, so the scales start from your own base note.
-- On the **Imam** page, start with short ayahs. The mujawwad reciters (al-Minshāwī, ʿAbd al-Bāsiṭ) show the maqam most clearly.
-- The scores are a guide, not a ruling. Pitch and lengths are measured from sound alone; the app doesn't yet judge how individual letters are pronounced.
+- In **Imitate**, use **headphones**, so the microphone hears you and not the imam.
+- Start with short passages. "Al-Ḥuṣarī (teaching, slow)" is the easiest imam to follow; the mujawwad
+  reciters show the melody most clearly.
+- The tajweed marks come from an AI model. It's good on madd, qalqalah and ghunnah, weaker on ikhfāʾ, so treat
+  them as suggestions and compare yourself with the imam.
