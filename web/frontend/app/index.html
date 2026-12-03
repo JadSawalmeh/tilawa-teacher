@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Tilawa — recite, memorise, imitate</title>
+    <meta name="description" content="Recite, memorise and imitate the imams. Tilawa follows you word by word and checks your tajweed." />
+    <meta name="theme-color" content="#0c1390" />
+    <link rel="icon" href="/icon-192.png" />
+  </head>
+  <body class="tw" data-mode="recite" data-run="idle">
+    <header class="appbar">
+      <a class="wordmark" href="/app/" aria-label="Tilawa"><span>tilawa</span><span lang="ar">تلاوة</span></a>
+      <nav class="tools modes" aria-label="Mode">
+        <a href="#recite" data-mode="recite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3" /><path d="M5 10v2a7 7 0 0014 0v-2M12 19v3" /></svg><span>Recite</span></a>
+        <a href="#memorise" data-mode="memorise"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z" /><path d="M3 3l18 18" /></svg><span>Memorise</span></a>
+        <a href="#imitate" data-mode="imitate"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20a6.5 6.5 0 0113 0M17 7c1.5 1 1.5 4 0 5M19.5 5c3 2.5 3 6.5 0 9" /></svg><span>Imitate</span></a>
+        <a href="#progress" data-sheet="progress" class="tab-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2" /></svg><span>Progress</span></a>
+        <a href="#learn" data-sheet="learn" class="tab-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5V5a2 2 0 012-2h14v16H6.5A2.5 2.5 0 004 21.5" /><path d="M8 7h8M8 11h5" /></svg><span>Learn</span></a>
+      </nav>
+      <div class="side">
+        <button id="ai-badge" class="ai-badge" type="button" data-state="unknown" title="Tajweed checker"><span class="dot"></span><span id="ai-text">Tajweed AI</span></button>
+        <button class="wide link-btn" type="button" data-sheet="progress">Progress</button>
+        <button class="wide link-btn" type="button" data-sheet="learn">Learn</button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <section class="picker" aria-label="Passage">
+        <label class="field grow">Surah <select id="p-surah"><option>Loading…</option></select></label>
+        <label class="field num">From <input id="p-from" type="number" min="1" value="1" inputmode="numeric" /></label>
+        <label class="field num">To <input id="p-to" type="number" min="1" value="7" inputmode="numeric" /></label>
+        <label class="field grow imitate-only">Imam <select id="p-reciter"></select></label>
+        <div class="toggles">
+          <label class="chip-toggle"><input id="o-colours" type="checkbox" checked /> Tajweed colours</label>
+          <label class="chip-toggle memorise-only"><input id="o-hide" type="checkbox" checked /> Hide text</label>
+          <label class="chip-toggle memorise-only"><input id="o-fix" type="checkbox" /> Must fix mistakes</label>
+          <label class="chip-toggle imitate-only"><input id="o-phrases" type="checkbox" checked /> Phrase by phrase</label>
+        </div>
+      </section>
+
+      <div class="stage">
+        <main class="page-wrap">
+          <div id="banner" class="banner" hidden></div>
+          <article id="verses" class="verses quran" dir="rtl" lang="ar" aria-live="off"></article>
+          <div id="legend" class="legend"></div>
+        </main>
+
+        <aside class="panel" aria-label="Feedback">
+          <div id="melody" class="card melody-card" hidden>
+            <div class="card-head"><h2>Melody</h2><span id="melody-score" class="pill"></span></div>
+            <canvas id="chart" class="chart" aria-label="The imam's melody and yours"></canvas>
+            <div class="legend-line"><span class="key imam"></span> Imam <span class="key you"></span> You <span class="key hold"></span> His long notes</div>
+            <div id="phrases" class="phrase-row"></div>
+            <ul id="melody-tips" class="tips"></ul>
+          </div>
+          <div id="feedback" class="feedback">
+            <div class="card empty-card">
+              <h2 id="intro-title">Recite a passage</h2>
+              <p id="intro-text" class="muted"></p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <footer class="dock">
+      <div class="dock-status">
+        <span id="level" class="level" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></span>
+        <div>
+          <strong id="status">Ready</strong>
+          <span id="status-detail" class="muted"></span>
+        </div>
+      </div>
+      <div class="dock-actions">
+        <button id="btn-hint" class="btn ghost memorise-only run-only" type="button">Hint <kbd>H</kbd></button>
+        <button id="btn-replay" class="btn ghost imitate-only run-only" type="button">Hear again</button>
+        <button id="btn-skip" class="btn ghost imitate-only run-only" type="button">Skip</button>
+        <button id="btn-main" class="mic-btn" type="button" aria-label="Start"><span class="mic-icon" aria-hidden="true"></span><span id="btn-main-label">Start</span></button>
+      </div>
+    </footer>
+
+    <div id="pop" class="pop" role="dialog" aria-modal="false" hidden></div>
+
+    <div id="sheet" class="sheet" hidden>
+      <div class="sheet-backdrop" data-close></div>
+      <section class="sheet-body" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+        <header class="sheet-head">
+          <h2 id="sheet-title"></h2>
+          <div id="sheet-tabs" class="sheet-tabs"></div>
+          <button class="btn ghost small" type="button" data-close aria-label="Close">✕</button>
+        </header>
+        <div id="sheet-content" class="sheet-content"></div>
+      </section>
+    </div>
+
+    <script type="module" src="/src/app/main.ts"></script>
+  </body>
+</html>

@@ -271,7 +271,7 @@ function showResult() {
   else if (r.pace > 1.3) general.push(el("li", {}, `You recited about ${pacePct}% slower than him. That's fine while learning; once the melody is right, bring the pace closer.`));
   if (r.melody < 50) general.push(el("li", {}, "Your melody follows his loosely. Try “Recite along with him” with headphones, then record on your own."));
   if (!shown.length && !general.length) general.push(el("li", {}, "Very close to him. Try a longer ayah, or a mujawwad reciter with more melody."));
-  const meter = (label: string, v: number, note: string) => el("div", { class: "meter" }, el("span", { class: "eyebrow" }, label), el("strong", {}, `${v}`), el("span", { class: "bar" }, el("span", { style: `width:${v}%` } as Partial<HTMLSpanElement>)), el("span", { class: "muted note" }, note));
+  const meter = (label: string, v: number, note: string) => el("div", { class: "meter" }, el("span", { class: "eyebrow" }, label), el("strong", {}, `${v}`), el("span", { class: "bar" }, el("span", { style: `width:${v}%` } as unknown as Partial<HTMLSpanElement>)), el("span", { class: "muted note" }, note));
   const both = button("Play you, then him", "btn small", () => {
     const src = play(you!, "you");
     src.addEventListener("ended", () => { if (!playing) play(imam!, "imam"); });

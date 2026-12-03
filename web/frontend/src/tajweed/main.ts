@@ -3,6 +3,9 @@ import "@fontsource/amiri-quran/arabic-400.css";
 import "../arabic-font.css";
 import "../app.css";
 import "./tajweed.css";
+
+// Shown inside the app's Learn sheet: no app bar of its own.
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embedded");
 import { ayahKey, indexQuran, splitDisplayWords, surahList, type QuranText, type QuranVerse, type SurahInfo } from "../lib/quran-words";
 import { tajweedWords, type RuleId, type TajweedWord } from "../lib/tajweed";
 import { GROUPS, RECITERS, RULE, RULES, ayahAudio, type RuleInfo } from "./rules";

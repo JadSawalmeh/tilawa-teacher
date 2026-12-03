@@ -3,6 +3,9 @@ import "../arabic-font.css";
 import "../app.css";
 import "../tajweed/tajweed.css";
 import "./maqam.css";
+
+// Shown inside the app's Learn sheet: no app bar of its own.
+if (new URLSearchParams(location.search).has("embed")) document.body.classList.add("embedded");
 import { cents, detectPitch, fromCents, noteName } from "../lib/pitch";
 import { MAQAM, MAQAMS, guessMaqam, intervals, nearestStep, toneLabel, type Maqam, type MaqamId } from "../lib/maqam";
 
@@ -134,7 +137,9 @@ class Chart {
   readonly span = 8000;
   lo = -500; hi = 1700;
 
-  constructor(private canvas: HTMLCanvasElement) {
+  private canvas: HTMLCanvasElement;
+  constructor(canvas: HTMLCanvasElement) {
+    this.canvas = canvas;
     this.ctx = canvas.getContext("2d")!;
     new ResizeObserver(() => this.resize()).observe(canvas);
   }
@@ -484,7 +489,7 @@ function renderGuess() {
   box.replaceChildren(
     ...g.map((r, i) => el("div", { class: `guess-row${i === 0 ? " top" : ""}` },
       el("span", { class: "nm" }, MAQAM.get(r.id)!.name),
-      el("span", { class: "bar" }, el("span", { style: `width:${Math.round((r.score / top) * 100)}%` } as Partial<HTMLSpanElement>)),
+      el("span", { class: "bar" }, el("span", { style: `width:${Math.round((r.score / top) * 100)}%` } as unknown as Partial<HTMLSpanElement>)),
     )),
     el("p", { class: "muted note" }, voicedSeconds < 10 ? "Early guess: keep reciting." : "A rough guess from which notes you used. It assumes your base note is the maqam's base note."));
 }

@@ -183,7 +183,7 @@ function renderHistory() {
 
 function renderMarks() {
   const max = maxCounts();
-  $("c-marks").replaceChildren(...Array.from({ length: max + 1 }, (_, i) => el("span", { class: `mark${drill.lengths.includes(i) ? " target" : ""}`, style: `left:${(i / max) * 100}%` } as Partial<HTMLSpanElement>, String(i))));
+  $("c-marks").replaceChildren(...Array.from({ length: max + 1 }, (_, i) => el("span", { class: `mark${drill.lengths.includes(i) ? " target" : ""}`, style: `left:${(i / max) * 100}%` } as unknown as Partial<HTMLSpanElement>, String(i))));
   const z = $("c-zone");
   z.style.left = `${((length - 0.5) / max) * 100}%`;
   z.style.width = `${(1 / max) * 100}%`;
@@ -193,7 +193,7 @@ function render() {
   const r = RULE.get(drill.rule)!;
   $("c-rules").replaceChildren(...DRILLS.map((d) => {
     const info = RULE.get(d.rule)!;
-    const b = el("button", { class: "legend-chip", type: "button" }, el("span", { class: "dot", style: `--c:${info.color}` } as Partial<HTMLSpanElement>), info.name);
+    const b = el("button", { class: "legend-chip", type: "button" }, el("span", { class: "dot", style: `--c:${info.color}` } as unknown as Partial<HTMLSpanElement>), info.name);
     b.setAttribute("aria-pressed", String(d === drill));
     b.addEventListener("click", () => select(d.rule));
     return b;
@@ -205,7 +205,7 @@ function render() {
     return b;
   }));
   const word = drill.words[wordAt % drill.words.length];
-  $("c-word").replaceChildren(el("span", { style: `color:${r.color}` } as Partial<HTMLSpanElement>, word));
+  $("c-word").replaceChildren(el("span", { style: `color:${r.color}` } as unknown as Partial<HTMLSpanElement>, word));
   $("c-rule").textContent = `${r.name} · ${r.counts ?? ""}`;
   $("c-tip").textContent = drill.tip;
   renderMarks();

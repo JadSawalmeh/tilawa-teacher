@@ -81,6 +81,9 @@ export function createApp(env = process.env) {
   app.get("/maqam", (c) => c.redirect("/maqam/", 301));
   app.get("/maqam/", serveStatic({ root: "./dist", path: "maqam/index.html" }));
 
+  app.get("/app", (c) => c.redirect("/app/", 301));
+  app.get("/app/", serveStatic({ root: "./dist", path: "app/index.html" }));
+
   app.get("/imam", (c) => c.redirect("/imam/", 301));
   app.get("/imam/", serveStatic({ root: "./dist", path: "imam/index.html" }));
 
