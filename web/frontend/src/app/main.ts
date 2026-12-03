@@ -757,7 +757,7 @@ const AI_TEXT: Record<HelperState, [string, string]> = {
   unknown: ["Tajweed AI", "Checking whether the tajweed checker is running…"],
   on: ["Tajweed AI on", "The tajweed checker is running on this computer. Every ayah you recite is checked for madd, ghunnah, qalqalah, heavy letters and pronunciation."],
   loading: ["Tajweed AI starting", "The tajweed checker is loading its model. This takes about a minute the first time."],
-  off: ["Tajweed AI off", "The tajweed checker isn't running, so only words and melody are checked. To turn it on, double-click start.bat in the tools\\tajweed-helper folder and leave its window open."],
+  off: ["Tajweed AI off", "The tajweed checker isn't running, so only words and melody are checked. To turn it on, open the tools/tajweed-helper folder, double-click start.command (Mac) or start.bat (Windows), and leave its window open."],
 };
 onHelperState((s) => {
   $("ai-badge").dataset.state = s;
